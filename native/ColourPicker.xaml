@@ -1,0 +1,59 @@
+<UserControl x:Class="Lumos.ColourPicker" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Focusable="True" KeyboardNavigation.TabNavigation="Cycle" PreviewKeyDown="KeyPressed"
+ Foreground="{StaticResource Ink}" Background="#AC090A10">
+ <Border Style="{StaticResource Card}" HorizontalAlignment="Center" VerticalAlignment="Center" Width="568" Padding="26">
+  <StackPanel>
+   <DockPanel>
+    <Button Content="Cancel" DockPanel.Dock="Right" Style="{StaticResource Link}" Click="Cancel"/>
+    <TextBlock x:Name="Heading" Style="{StaticResource Title}"/>
+   </DockPanel>
+   <Grid Margin="0,20,0,12">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="244"/><ColumnDefinition Width="30"/><ColumnDefinition/></Grid.ColumnDefinitions>
+    <Grid Height="244" Width="244" x:Name="Wheel" Background="Transparent" Cursor="Cross"
+          MouseLeftButtonDown="Press" MouseMove="Drag" MouseLeftButtonUp="Release">
+     <Ellipse x:Name="Disc" Margin="5"/>
+     <Ellipse x:Name="Shade" Margin="5" Fill="Black"/>
+     <Canvas IsHitTestVisible="False">
+      <Grid x:Name="Marker" Width="18" Height="18">
+       <Ellipse Stroke="#99000000" StrokeThickness="4"/>
+       <Ellipse Stroke="White" StrokeThickness="2" Margin="1"/>
+      </Grid>
+     </Canvas>
+    </Grid>
+    <StackPanel Grid.Column="2">
+     <Grid Margin="0,0,0,5">
+      <TextBlock Text="Original" Style="{StaticResource Hint}"/>
+      <TextBlock Text="New colour" HorizontalAlignment="Right" Style="{StaticResource Hint}"/>
+     </Grid>
+     <Grid Height="48" Margin="0,0,0,14">
+      <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+      <Border x:Name="Original" CornerRadius="9,0,0,9"/>
+      <Border x:Name="Current" Grid.Column="1" CornerRadius="0,9,9,0"/>
+     </Grid>
+     <TextBlock Text="Hex" Style="{StaticResource Hint}"/>
+     <Border Style="{StaticResource Field}" Margin="0,4,0,12"><TextBox x:Name="Hex" MaxLength="7" AutomationProperties.Name="Hex colour"/></Border>
+     <UniformGrid Rows="1">
+      <StackPanel Margin="0,0,4,0"><TextBlock Style="{StaticResource Hint}" Text="Red"/><Border Style="{StaticResource Field}" Margin="0,4,0,0"><TextBox x:Name="Red" MaxLength="3" AutomationProperties.Name="Red"/></Border></StackPanel>
+      <StackPanel Margin="3,0"><TextBlock Style="{StaticResource Hint}" Text="Green"/><Border Style="{StaticResource Field}" Margin="0,4,0,0"><TextBox x:Name="Green" MaxLength="3" AutomationProperties.Name="Green"/></Border></StackPanel>
+      <StackPanel Margin="4,0,0,0"><TextBlock Style="{StaticResource Hint}" Text="Blue"/><Border Style="{StaticResource Field}" Margin="0,4,0,0"><TextBox x:Name="Blue" MaxLength="3" AutomationProperties.Name="Blue"/></Border></StackPanel>
+     </UniformGrid>
+    </StackPanel>
+   </Grid>
+   <DockPanel>
+    <TextBlock Text="Colour value" Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="0,0,14,0"/>
+    <TextBlock x:Name="ValueLabel" Width="48" TextAlignment="Right" DockPanel.Dock="Right" VerticalAlignment="Center"/>
+    <Grid>
+     <Border Margin="7,0" Height="8" CornerRadius="4">
+      <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="Black"/><GradientStop x:Name="Bright" Color="White" Offset="1"/></LinearGradientBrush></Border.Background>
+     </Border>
+     <Slider x:Name="Value" Minimum="0" Maximum="255" Background="Transparent" Foreground="Transparent" AutomationProperties.Name="Colour value"/>
+    </Grid>
+   </DockPanel>
+   <DockPanel Margin="0,19,0,0">
+    <Button x:Name="Accept" Style="{StaticResource Primary}" DockPanel.Dock="Right" Content="Use colour" Click="Confirm"/>
+    <TextBlock Style="{StaticResource Hint}" x:Name="Hint" VerticalAlignment="Center" Margin="0,0,12,0"/>
+   </DockPanel>
+  </StackPanel>
+ </Border>
+</UserControl>

@@ -1,0 +1,22 @@
+# Build output and local data
+.venv/
+.lumos*/
+.env*
+__pycache__/
+*.pyc
+*.log
+*.exe
+*.dll
+*.pdb
+*.spec
+.test-*
+build/
+dist/
+native/bin/
+native/obj/
+native/*_wpftmp.csproj
+devices.json
+snapshot.json
+tinytuya.json
+*.key
+*.pem

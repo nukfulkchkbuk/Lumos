@@ -1,0 +1,231 @@
+<Window x:Class="Lumos.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:Lumos"
+ Title="Lumos  ·  Evening light" Width="1110" Height="910" MinWidth="860" MinHeight="580"
+ Background="#13151B" Foreground="{StaticResource Ink}" FontFamily="Segoe UI" FontSize="14"
+ WindowStartupLocation="CenterScreen" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+ <Grid Background="#13151B">
+  <DockPanel x:Name="Body">
+   <Border DockPanel.Dock="Top" BorderThickness="0,0,0,1" BorderBrush="{StaticResource Divider}" Padding="30,13">
+    <DockPanel>
+     <Button x:Name="SettingsButton" DockPanel.Dock="Right" Content="Settings" Click="OpenSettings" Padding="14,7"/>
+     <TextBlock DockPanel.Dock="Right" x:Name="Clock" Margin="0,0,20,0" VerticalAlignment="Center" Foreground="{StaticResource Muted}"/>
+     <StackPanel Orientation="Horizontal">
+      <Image x:Name="Logo" Height="35" Width="35"/>
+      <TextBlock Text="Lumos" Margin="9,0,19,0" FontSize="23" FontWeight="SemiBold" VerticalAlignment="Center"/>
+      <Border Background="{StaticResource Divider}" Width="1" Height="21"/>
+      <TextBlock Text="Evening light" Foreground="{StaticResource Muted}" Margin="18,0" VerticalAlignment="Center"/>
+     </StackPanel>
+    </DockPanel>
+   </Border>
+   <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <Grid Margin="28,23,28,24" MaxWidth="1350">
+     <Grid.ColumnDefinitions><ColumnDefinition Width="1.85*"/><ColumnDefinition Width="20"/><ColumnDefinition Width="*" MinWidth="318"/></Grid.ColumnDefinitions>
+     <StackPanel>
+      <Border Style="{StaticResource Card}" Padding="0">
+       <StackPanel>
+        <Grid Height="258">
+         <local:Landscape x:Name="Scene" ClipToBounds="True"/>
+         <Border x:Name="ColourBackdrop" Visibility="Collapsed" CornerRadius="16,16,0,0">
+          <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,.65">
+           <GradientStop Color="#FF10121B" Offset="0"/><GradientStop x:Name="CurrentShade" Offset="1"/>
+          </LinearGradientBrush></Border.Background>
+         </Border>
+         <Border x:Name="LiveWell" Visibility="Collapsed" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="22" CornerRadius="32" Width="64" Height="64" BorderThickness="2" BorderBrush="#DEFFFFFF"/>
+         <StackPanel Margin="26,22">
+          <TextBlock x:Name="PreviewLabel" Text="ON-SCREEN PREVIEW" FontSize="11" FontWeight="SemiBold" Foreground="#FFF8EC"/>
+          <TextBlock x:Name="Phase" FontSize="36" FontWeight="SemiBold" Margin="0,6,0,0" Foreground="White"/>
+          <TextBlock x:Name="When" FontSize="15" Margin="0,4,0,0" Foreground="White"/>
+         </StackPanel>
+        </Grid>
+        <StackPanel Margin="22,10,22,15">
+         <DockPanel>
+          <Button DockPanel.Dock="Right" x:Name="Play" Style="{StaticResource Link}" Click="PlayClick" Content="▷   Play preview"/>
+          <CheckBox DockPanel.Dock="Right" x:Name="OnBulb" Content="On bulb" FontSize="13" VerticalAlignment="Center" Margin="6,0,14,0"
+                    IsChecked="True" Visibility="Collapsed" ToolTip="Play the 12-second fade on the bulb, then restore its previous setting."/>
+          <TextBlock Text="Light over time" VerticalAlignment="Center" FontWeight="SemiBold"/>
+         </DockPanel>
+         <Grid Margin="0,5,0,1">
+          <Border CornerRadius="5" Margin="7,0" Height="9">
+           <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,0" x:Name="Ramp"/></Border.Background>
+          </Border>
+          <Slider x:Name="Scrub" Minimum="0" Maximum="1000" Value="690" Background="Transparent" Foreground="Transparent" LargeChange="100" SmallChange="10" AutomationProperties.Name="Preview evening"/>
+         </Grid>
+         <Grid TextElement.Foreground="{StaticResource Muted}" TextElement.FontSize="12">
+          <TextBlock x:Name="First"/><TextBlock x:Name="Mid" HorizontalAlignment="Center"/><TextBlock x:Name="Last" HorizontalAlignment="Right"/>
+         </Grid>
+        </StackPanel>
+       </StackPanel>
+      </Border>
+      <Border x:Name="SchedulePanel" Style="{StaticResource Card}" Margin="0,18,0,0">
+       <StackPanel>
+        <DockPanel>
+         <CheckBox x:Name="Enabled" DockPanel.Dock="Right" VerticalAlignment="Center" Content="Off" AutomationProperties.Name="Daily schedule"/>
+         <TextBlock Text="Daily schedule" Style="{StaticResource Title}"/>
+        </DockPanel>
+        <Grid Margin="0,14,0,10">
+         <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="24"/><ColumnDefinition/></Grid.ColumnDefinitions>
+         <StackPanel>
+          <TextBlock Text="Start time" Style="{StaticResource Hint}"/>
+          <Border Style="{StaticResource Field}" Margin="0,5,0,11"><TextBox x:Name="Start" MaxLength="5" AutomationProperties.Name="Start time, 24 hour" ToolTip="24-hour time, for example 17:00"/></Border>
+          <DockPanel><TextBlock x:Name="HighOut" DockPanel.Dock="Right" Foreground="{StaticResource Accent}"/><TextBlock Text="Start brightness" Style="{StaticResource Hint}"/></DockPanel>
+          <Slider x:Name="High" Value="100" AutomationProperties.Name="Start brightness"/>
+         </StackPanel>
+         <StackPanel Grid.Column="2">
+          <TextBlock Text="End time" Style="{StaticResource Hint}"/>
+          <Border Style="{StaticResource Field}" Margin="0,5,0,11"><TextBox x:Name="End" MaxLength="5" AutomationProperties.Name="End time, 24 hour" ToolTip="24-hour time, for example 22:00"/></Border>
+          <DockPanel><TextBlock x:Name="LowOut" DockPanel.Dock="Right" Foreground="{StaticResource Accent}"/><TextBlock Text="End brightness" Style="{StaticResource Hint}"/></DockPanel>
+          <Slider x:Name="Low" Value="12" AutomationProperties.Name="End brightness"/>
+         </StackPanel>
+        </Grid>
+        <DockPanel Margin="0,0,0,12" x:Name="TemperatureRow" ToolTip="Starting white temperature for the schedule, preview and Daylight swatch. It warms gradually before golden hour.">
+         <TextBlock Text="Start white" Width="98" Style="{StaticResource Hint}" VerticalAlignment="Center"/>
+         <TextBlock Text="Warm" Foreground="#FFD1A0" VerticalAlignment="Center" FontSize="12"/>
+         <TextBlock DockPanel.Dock="Right" Text="Cool" Foreground="#B7DAFF" VerticalAlignment="Center" FontSize="12"/>
+         <Grid Margin="7,0">
+          <Border Height="6" CornerRadius="3" Margin="7,0">
+           <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+            <GradientStop Color="#FFB767" Offset="0"/><GradientStop Color="#FFF1D7" Offset=".55"/><GradientStop Color="#ACD4FF" Offset="1"/>
+           </LinearGradientBrush></Border.Background>
+          </Border>
+          <Slider x:Name="Temperature" Minimum="0" Value="75" Foreground="Transparent" Background="Transparent" AutomationProperties.Name="Daylight white temperature"/>
+         </Grid>
+        </DockPanel>
+        <DockPanel x:Name="EndTempRow" Margin="0,0,0,12">
+         <TextBlock x:Name="EndTempLabel" Text="End white" Width="98" Style="{StaticResource Hint}" VerticalAlignment="Center"/>
+         <TextBlock Text="Warm" Foreground="#FFD1A0" VerticalAlignment="Center" FontSize="12"/>
+         <TextBlock DockPanel.Dock="Right" Text="Cool" Foreground="#B7DAFF" VerticalAlignment="Center" FontSize="12"/>
+         <Grid Margin="7,0">
+          <Border Height="6" CornerRadius="3" Margin="7,0">
+           <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+            <GradientStop Color="#FFB767" Offset="0"/><GradientStop Color="#FFF1D7" Offset=".55"/><GradientStop Color="#ACD4FF" Offset="1"/>
+           </LinearGradientBrush></Border.Background>
+          </Border>
+          <Slider x:Name="EndTemperature" Minimum="0" Value="0" Foreground="Transparent" Background="Transparent" AutomationProperties.Name="End white temperature"/>
+         </Grid>
+        </DockPanel>
+        <DockPanel Margin="0,3,0,0">
+         <Button DockPanel.Dock="Right" x:Name="SaveButton" Content="Save schedule" Style="{StaticResource Primary}" Click="Save"/>
+         <CheckBox x:Name="Dark" Content="Switch off at the end" VerticalAlignment="Center" FontSize="13"/>
+        </DockPanel>
+        <TextBlock x:Name="Saved" Visibility="Collapsed" Margin="0,8,0,0" Style="{StaticResource Hint}" AutomationProperties.LiveSetting="Polite"/>
+       </StackPanel>
+      </Border>
+     </StackPanel>
+     <StackPanel Grid.Column="2">
+      <Border Style="{StaticResource Card}">
+       <StackPanel>
+        <DockPanel><Button x:Name="FindButton" DockPanel.Dock="Right" Style="{StaticResource Link}" Content="Find again" Click="Find"/><TextBlock Text="YOUR BULB" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{StaticResource Muted}"/></DockPanel>
+        <DockPanel Margin="0,13,0,14">
+         <Border DockPanel.Dock="Left" CornerRadius="14" Width="48" Height="48" Background="#3A302C" Margin="0,0,13,0">
+          <Path Data="M12 22 C12 18 7 17 7 11 A9 9 0 1 1 25 11 C25 17 20 18 20 22 Z M13 26 H19 M15 29 H17 M16 22 V14 L13 11 M16 14 L19 11" Stroke="{StaticResource Accent}" StrokeThickness="1.8" Width="32" Height="32" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+         </Border>
+         <StackPanel VerticalAlignment="Center"><TextBlock x:Name="DeviceName" Style="{StaticResource Title}"/><TextBlock x:Name="Address" Style="{StaticResource Hint}"/></StackPanel>
+        </DockPanel>
+        <TextBlock x:Name="Status" Foreground="{StaticResource Accent}" FontWeight="SemiBold"/>
+        <TextBlock x:Name="Feedback" Visibility="Collapsed" Margin="0,10,0,0" Style="{StaticResource Hint}" AutomationProperties.LiveSetting="Polite"/>
+        <Border Height="1" Background="{StaticResource Divider}" Margin="0,17"/>
+        <StackPanel x:Name="Discover">
+         <TextBlock Text="Connect a light" FontWeight="SemiBold" FontSize="17"/>
+         <TextBlock Style="{StaticResource Hint}" Margin="0,10,0,14" Text="Power on your Wi-Fi bulb and connect this PC to the same network. Choose Find devices to listen for local Tuya announcements."/>
+         <Button Content="Find devices" Style="{StaticResource Primary}" Click="Find"/>
+         <TextBlock Style="{StaticResource Hint}" Margin="0,14,0,0" Text="You can try the on-screen preview without pairing. Light control requires your own device key or approval in Smart Life or Tuya Smart."/>
+        </StackPanel>
+        <StackPanel x:Name="DeviceList"/>
+        <StackPanel x:Name="Pair" Visibility="Collapsed">
+         <TextBlock Text="Pair for local control" FontWeight="SemiBold" FontSize="17"/>
+         <TextBlock Style="{StaticResource Hint}" Margin="0,9,0,14">In Smart Life or Tuya Smart, go to <Run FontWeight="SemiBold" Foreground="White">Me → Settings → Account and Security</Run> and find your User Code.</TextBlock>
+         <TextBlock Text="User Code" Style="{StaticResource Hint}" Margin="0,0,0,5"/>
+         <DockPanel>
+          <Button DockPanel.Dock="Right" Content="Get QR code" Margin="9,0,0,0" Style="{StaticResource Primary}" Click="GetQR"/>
+          <Border Style="{StaticResource Field}"><PasswordBox x:Name="Code" MaxLength="48" AutomationProperties.Name="User Code"/></Border>
+         </DockPanel>
+         <StackPanel x:Name="Scan" Visibility="Collapsed">
+          <Image x:Name="QrImage" Width="205" Height="205" Margin="0,14,0,9" RenderOptions.BitmapScalingMode="NearestNeighbor"/>
+          <TextBlock Style="{StaticResource Hint}" Text="Use + → Scan on your phone. Approve the Home Assistant request, then close the phone’s light controls."/>
+          <Button Content="I’ve approved it" Click="Finish" Margin="0,10,0,0" Style="{StaticResource Primary}"/>
+         </StackPanel>
+         <TextBlock Margin="0,14,0,10" Style="{StaticResource Hint}" Text="Pair once through Tuya’s Home Assistant integration. Light commands stay on your home network."/>
+         <Button x:Name="KeyButton" HorizontalAlignment="Left" Style="{StaticResource Link}" Content="›   Use a local key instead" Click="ShowKey"/>
+         <DockPanel x:Name="KeyPanel" Margin="0,6,0,0" Visibility="Collapsed">
+          <Button DockPanel.Dock="Right" Content="Pair" Click="PairKey" Margin="8,0,0,0"/>
+          <Border Style="{StaticResource Field}"><PasswordBox x:Name="LocalKey" MaxLength="16" AutomationProperties.Name="16-byte local key"/></Border>
+         </DockPanel>
+        </StackPanel>
+        <StackPanel x:Name="Manual" Visibility="Collapsed">
+         <DockPanel><Button DockPanel.Dock="Right" Content="Check bulb" Style="{StaticResource Link}" Click="Check"/><TextBlock FontSize="17" FontWeight="SemiBold" Text="Manual control" VerticalAlignment="Center"/></DockPanel>
+         <UniformGrid x:Name="Palette" Rows="1" Margin="0,14,0,2"/>
+         <Button Content="Choose custom colour…" HorizontalAlignment="Left" Style="{StaticResource Link}" Click="Custom"/>
+         <DockPanel Margin="0,15,0,0"><TextBlock DockPanel.Dock="Right" x:Name="LevelOut" Foreground="{StaticResource Accent}"/><TextBlock Text="Brightness"/></DockPanel>
+         <Slider x:Name="Level" Value="75" AutomationProperties.Name="Manual brightness"/>
+         <DockPanel Margin="0,14,0,0">
+          <Button Content="Off" DockPanel.Dock="Right" Margin="9,0,0,0" Click="Off"/>
+           <Button x:Name="ApplyButton" Content="Apply colour" Click="ApplyColour" Style="{StaticResource Primary}"/>
+         </DockPanel>
+         <TextBlock Style="{StaticResource Hint}" Margin="0,13,0,0" Text="Manual changes pause an active fade until its next start."/>
+        </StackPanel>
+       </StackPanel>
+      </Border>
+      <Border x:Name="FadePanel" Style="{StaticResource Card}" Margin="0,18,0,0">
+       <StackPanel>
+        <DockPanel>
+         <CheckBox x:Name="TwoColour" Content="Custom RGB" VerticalAlignment="Center" DockPanel.Dock="Right" FontSize="12" AutomationProperties.Name="Custom two-colour fade"/>
+         <TextBlock Text="Fade mode" FontWeight="SemiBold" FontSize="17"/>
+        </DockPanel>
+        <UniformGrid Columns="3" Margin="0,10,0,0">
+         <Button x:Name="WhiteOnly" Content="White only" Tag="white" Click="ModeClick" FontSize="12" Padding="1,8" Margin="0,0,2,0"/>
+         <Button x:Name="Mixed" Content="White → RGB" Tag="mixed" Click="ModeClick" FontSize="12" Padding="1,8" Margin="1,0"/>
+         <Button x:Name="RgbOnly" Content="RGB only" Tag="rgb" Click="ModeClick" FontSize="12" Padding="1,8" Margin="2,0,0,0"/>
+        </UniformGrid>
+        <DockPanel x:Name="SwitchRow" Margin="0,10,0,0">
+         <Button DockPanel.Dock="Right" Content="Auto" Click="Automatic" Style="{StaticResource Link}" Margin="8,0,0,0"/>
+         <Border DockPanel.Dock="Right" Style="{StaticResource Field}" Width="82">
+          <Grid>
+           <TextBox x:Name="SwitchAt" MaxLength="5" ToolTip="24-hour switch time. Leave blank for automatic timing." AutomationProperties.Name="Switch to RGB at"/>
+           <TextBlock x:Name="AutoTime" VerticalAlignment="Center" Margin="10,0,0,0" Foreground="{StaticResource Muted}" IsHitTestVisible="False"/>
+          </Grid>
+         </Border>
+         <TextBlock Text="Switch to RGB at" Style="{StaticResource Hint}" VerticalAlignment="Center"/>
+        </DockPanel>
+        <Grid x:Name="ColourWells" Margin="0,8,0,5">
+         <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="14"/><ColumnDefinition/></Grid.ColumnDefinitions>
+         <StackPanel>
+          <TextBlock Style="{StaticResource Hint}" Text="Start colour"/>
+          <Button x:Name="StartWell" Margin="0,5,0,0" Padding="8" Click="EditStart" AutomationProperties.Name="Edit start colour">
+           <StackPanel Orientation="Horizontal">
+            <Border x:Name="StartChip" Width="23" Height="23" CornerRadius="6" BorderBrush="#55FFFFFF" BorderThickness="1"/>
+            <TextBlock x:Name="StartHex" FontFamily="Consolas" Margin="8,0,0,0" VerticalAlignment="Center"/>
+           </StackPanel>
+          </Button>
+         </StackPanel>
+         <StackPanel Grid.Column="2">
+          <TextBlock Style="{StaticResource Hint}" Text="End colour"/>
+          <Button x:Name="EndWell" Margin="0,5,0,0" Padding="8" Click="EditEnd" AutomationProperties.Name="Edit end colour">
+           <StackPanel Orientation="Horizontal">
+            <Border x:Name="EndChip" Width="23" Height="23" CornerRadius="6" BorderBrush="#55FFFFFF" BorderThickness="1"/>
+            <TextBlock x:Name="EndHex" FontFamily="Consolas" Margin="8,0,0,0" VerticalAlignment="Center"/>
+           </StackPanel>
+          </Button>
+         </StackPanel>
+        </Grid>
+        <TextBlock x:Name="Explanation" Style="{StaticResource Hint}" Margin="0,3,0,0"/>
+       </StackPanel>
+      </Border>
+     </StackPanel>
+    </Grid>
+   </ScrollViewer>
+  </DockPanel>
+  <Grid x:Name="Overlay" Background="#AC090A10" Visibility="Collapsed">
+   <Border Style="{StaticResource Card}" VerticalAlignment="Center" HorizontalAlignment="Center" Width="415" Padding="26">
+    <StackPanel>
+     <DockPanel><Button Content="Done" DockPanel.Dock="Right" Style="{StaticResource Link}" Click="Done"/><TextBlock Text="Settings" Style="{StaticResource Title}"/></DockPanel>
+     <CheckBox x:Name="Login" Margin="0,24,0,15" Content="Run in the tray at Windows sign-in" Click="LoginClick"/>
+     <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,12" Text="Keep this PC awake and the bulb powered. Closing the window leaves Lumos running in the system tray."/>
+     <TextBlock Style="{StaticResource Hint}" Text="The local key is encrypted for this Windows account. Forgetting the bulb also disables the schedule."/>
+     <TextBlock x:Name="SettingMessage" Style="{StaticResource Hint}" Margin="0,8"/>
+     <DockPanel><Button Content="Quit Lumos" DockPanel.Dock="Right" Click="Quit"/><Button x:Name="ForgetButton" Content="Forget bulb" Click="Forget" HorizontalAlignment="Left"/></DockPanel>
+    </StackPanel>
+   </Border>
+  </Grid>
+  <local:ColourPicker x:Name="Picker" Visibility="Collapsed"/>
+ </Grid>
+</Window>
