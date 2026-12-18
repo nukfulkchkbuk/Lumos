@@ -37,6 +37,10 @@
           <TextBlock x:Name="Phase" FontSize="36" FontWeight="SemiBold" Margin="0,6,0,0" Foreground="White"/>
           <TextBlock x:Name="When" FontSize="15" Margin="0,4,0,0" Foreground="White"/>
          </StackPanel>
+         <Button x:Name="BackToLive" Content="Back to live" Click="ReturnToLive"
+                 Visibility="Collapsed" HorizontalAlignment="Right" VerticalAlignment="Top"
+                 Background="#D91D2028" Foreground="White" Margin="18" Padding="13,7"
+                 ToolTip="Follow the running schedule again (Esc)."/>
         </Grid>
         <StackPanel Margin="22,10,22,15">
          <DockPanel>
@@ -156,7 +160,7 @@
          <DockPanel><Button DockPanel.Dock="Right" Content="Check bulb" Style="{StaticResource Link}" Click="Check"/><TextBlock FontSize="17" FontWeight="SemiBold" Text="Manual control" VerticalAlignment="Center"/></DockPanel>
          <UniformGrid x:Name="Palette" Rows="1" Margin="0,14,0,2"/>
          <Button Content="Choose custom colour…" HorizontalAlignment="Left" Style="{StaticResource Link}" Click="Custom"/>
-         <DockPanel Margin="0,15,0,0"><TextBlock DockPanel.Dock="Right" x:Name="LevelOut" Foreground="{StaticResource Accent}"/><TextBlock Text="Brightness"/></DockPanel>
+         <DockPanel Margin="0,15,0,0"><TextBlock DockPanel.Dock="Right" x:Name="LevelOut" Foreground="{StaticResource Accent}"/><TextBlock Text="Manual brightness"/></DockPanel>
          <Slider x:Name="Level" Value="75" AutomationProperties.Name="Manual brightness"/>
          <DockPanel Margin="0,14,0,0">
           <Button Content="Off" DockPanel.Dock="Right" Margin="9,0,0,0" Click="Off"/>

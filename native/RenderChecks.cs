@@ -47,6 +47,8 @@ public partial class MainWindow
         fixture["config"]!["low"]=12;
         fixture["config"]!["custom"]=false;
         fixture["whiteUntil"]=.415;
+        fixture["running"]=fixture["paused"]=null;
+        fixture["error"]="";
         state=JsonSerializer.SerializeToElement(fixture);
         RenderState(state);
         Snapshot("native",1070,780);
@@ -119,6 +121,53 @@ public partial class MainWindow
         Scrub.Value=500;
         if(Phase.Text!="#800080")throw new Exception("Two-colour blend failed");
         Snapshot("custom",1070,780);
+        var evening=new DateTime(2026,12,18,11,0,0);
+        model["running"]=evening.ToString("s");
+        model["config"]!["start"]="11:00";
+        model["config"]!["end"]="01:00";
+        model["config"]!["high"]=100;
+        model["config"]!["low"]=1;
+        model["config"]!["mode"]="white";
+        var scheduled=JsonSerializer.SerializeToElement(model);
+        var now=evening.AddHours(6).AddMinutes(30).AddSeconds(50);
+        RenderState(scheduled,true,now);
+        if(!When.Text.StartsWith("17:30") || !When.Text.Contains("74%") || timelineTime!=now)
+            throw new Exception("Active timeline did not match schedule");
+        Snapshot("cycle",1070,805);
+        Scrub.Value=265;
+        RenderState(scheduled,false,now.AddMinutes(1));
+        if(!When.Text.StartsWith("14:43") || !When.Text.Contains("91%") || !Status.Text.Contains("74%")
+           || BackToLive.Visibility!=Visibility.Visible)throw new Exception("Lost manual preview");
+        Snapshot("cycle-held",845,640);
+        BackToLive.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        RenderState(scheduled,false,evening.AddHours(13.5));
+        if(!When.Text.StartsWith("00:30") || BackToLive.Visibility!=Visibility.Collapsed)
+            throw new Exception("Overnight follow failed");
+        OnBulb.IsChecked=false;
+        PlayClick(this,new RoutedEventArgs());
+        await Task.Delay(150);
+        RenderState(scheduled,false,now);
+        if(!player.IsEnabled || Scrub.Value>250 || timelineTime!=null)throw new Exception("Playback overwritten");
+        Stop();
+        var held=Scrub.Value;
+        RenderState(scheduled,false,now);
+        if(Scrub.Value!=held)throw new Exception("Paused playback overwritten");
+        ResumeTimeline();
+        RenderState(scheduled,false,now);
+        if(timelineTime!=now)throw new Exception("Resume failed");
+        Low.Value=45;
+        RenderState(scheduled,false,now);
+        if(timelineTime!=now || Low.Value!=45 || !Status.Text.Contains("74%") || PreviewLabel.Text!="UNSAVED PREVIEW")
+            throw new Exception("Draft affected live status");
+        RenderState(scheduled,true,evening.AddHours(14));
+        if(timelineTime!=null)throw new Exception("Cycle past end");
+        model["paused"]=evening.ToString("s");
+        RenderState(JsonSerializer.SerializeToElement(model),true,now);
+        if(timelineTime!=null)throw new Exception("Paused cycle shown as live");
+        model["paused"]=null;
+        model["error"]="Unavailable";
+        RenderState(JsonSerializer.SerializeToElement(model),true,now);
+        if(timelineTime!=null)throw new Exception("Offline cycle shown as live");
     }
 
     private static void CheckTones()

@@ -27,6 +27,8 @@ The optional QR flow uses Tuya's internet service and the public Home Assistant 
 
 ## Design an evening
 
+During an active fade, **Live schedule** follows the current time and scheduled brightness. Drag the timeline to preview another time on screen. **Back to live** or Escape resumes tracking. The bulb panel keeps showing the scheduled brightness during a timeline preview. Unsaved edits appear as a separate preview until saved.
+
 | Mode | Behaviour |
 | --- | --- |
 | White only | Adjust the start and end white temperatures independently. Sends no RGB colour commands. |

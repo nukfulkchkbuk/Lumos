@@ -116,7 +116,7 @@ public partial class MainWindow
         bool white=fadeMode=="white"||p<split;
         bool customRgb=!white&&CustomRgb;
         string mode=white?"White light":"RGB colour";
-        string time=validTimes?At(p):"–";
+        string time=timelineTime?.ToString("HH:mm",CultureInfo.InvariantCulture)??(validTimes?At(p):"–");
         When.Text=$"{time}    ·    {brightness:0}% brightness    ·    {mode}";
         ColourBackdrop.Visibility=customRgb?Visibility.Visible:Visibility.Collapsed;
         LiveWell.Visibility=white||customRgb?Visibility.Visible:Visibility.Collapsed;
