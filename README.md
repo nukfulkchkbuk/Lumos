@@ -1,6 +1,8 @@
 # Lumos
 
-A free Windows app for fading a compatible Wi-Fi light from daylight to sunset. Pick a time, preview the evening in 12 seconds, then let Lumos run in the system tray. Use only the white LEDs, switch to colour at a time you choose, or fade between two colours.
+Lumos is a free, open-source Windows app designed to support your circadian rhythm by gradually warming and dimming the light in your room as evening falls.
+
+Choose when your evening starts and ends. Preview the whole fade in 12 seconds, then let Lumos run in the system tray. Use only the white LEDs, switch to colour at a time you choose, or fade between two colours. After pairing, Lumos controls a compatible Tuya Wi-Fi bulb over your home network.
 
 **[Download Lumos for Windows x64](https://github.com/nukfulkchkbuk/Lumos/releases/latest/download/Lumos-win-x64.zip)** · [Release notes and SHA-256](https://github.com/nukfulkchkbuk/Lumos/releases/latest) · [MIT licence](LICENSE)
 
@@ -38,7 +40,7 @@ Closing the window leaves Lumos in the tray. Click the sunset icon to reopen it,
 ## Privacy and troubleshooting
 
 - Every install starts unpaired on a fresh Windows profile. The app does not provide a remote-control server. Pairing data and preferences are protected with Windows DPAPI under `%LOCALAPPDATA%\Lumos\profile`. The WPF interface and local helper communicate over private process streams. Bulb commands travel on the LAN. Your bulb or its vendor app may independently contact cloud services.
-- If the bulb stops responding, check power and Wi-Fi, close other light controllers and click **Find again**. Re-pairing a bulb in its vendor app can rotate the local key. **Forget bulb** disables the schedule and removes the saved pairing from Lumos.
+- If discovery comes up empty, allow the Controller helper on your private home network and click **Find devices** again. If the bulb stops responding later, check power and Wi-Fi, close other light controllers and click **Find again**. Re-pairing a bulb in its vendor app can rotate the local key. **Forget bulb** disables the schedule and removes the saved pairing from Lumos.
 - Never post local keys, private addresses, QR or user codes, account information or device IDs in issues. For a bug report, include the Windows version, bulb model, app version and what happened.
 
 ## Build and contribute
