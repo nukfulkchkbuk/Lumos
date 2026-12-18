@@ -157,6 +157,7 @@ class Controller:
         self.failures = 0
         self.preview = None
         self.preview_deadline = 0
+        self.dancing = False
         self.restore_failures = 0
 
     def state(self):
@@ -249,6 +250,7 @@ class Controller:
             self.restore_failures += 1
             if self.restore_failures >= 3:
                 self.preview = None
+                self.dancing = False
                 self.error = "Couldn’t confirm restoration. Check the bulb and set it manually."
                 raise Problem(self.error) from exc
             self.preview_deadline = time.monotonic() + 5
@@ -256,7 +258,37 @@ class Controller:
             raise Problem(self.error) from exc
         self.preview = None
         self.error = ""
-        self.message = "Preview ended. Previous light setting restored."
+        self.message = ("Dance mode stopped." if self.dancing else "Preview ended.") + " Previous light setting restored."
+        self.dancing = False
+
+    def dance_command(self, path, data):
+        # Share preview's exclusive access, watchdog, restore retries and EOF cleanup.
+        if path == "dance_start":
+            if not self.device.get("key"):
+                raise Problem("Pair the bulb first.")
+            if self.preview is not None:
+                raise Problem("Wait for the previous light setting to be restored.")
+            self.preview = light.LivePreview(self.device)
+            self.dancing = True
+            self.restore_failures = 0
+        elif not self.dancing or self.preview is None:
+            raise Problem("Dance mode ended. Check the bulb before restarting.")
+        if path == "dance_end":
+            self.end_preview()
+            return self.state()
+        try:
+            rgb = data.get("rgb")
+            if not isinstance(rgb, list) or len(rgb) != 3 or not all(
+                    type(c) is int and 0 <= c <= 255 for c in rgb):
+                raise Problem("Invalid dance colour.")
+            if path == "dance_start":
+                self.preview.bulb.set_sendWait(0.025)
+            self.preview.show(tuple(rgb))
+            self.preview_deadline = time.monotonic() + 5
+        except Exception:
+            self.end_preview()
+            raise
+        return {"ok": True}
 
     def preview_command(self, path, data):
         if path == "preview_end":
@@ -286,6 +318,10 @@ class Controller:
         return {"ok": True}
 
     def command(self, path, data):
+        if path in ("dance_start", "dance_frame", "dance_end"):
+            return self.dance_command(path, data)
+        if self.dancing and self.preview is not None:
+            raise Problem("Stop Dance mode first.")
         if path in ("preview_start", "preview_frame", "preview_end"):
             return self.preview_command(path, data)
         if self.preview is not None:

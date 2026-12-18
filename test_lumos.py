@@ -28,6 +28,47 @@ class Tests(unittest.TestCase):
         self.c.next_try = 0
         self.c.tick(dt.datetime.fromisoformat('2026-12-'+stamp))
 
+    @patch("light.connect")
+    def test_dance_restore(self, connect):
+        bulb = connect.return_value
+        bulb.set_multiple_values.side_effect = lambda p: {"dps": p}
+        for original in (BULB, BULB | {"20": False}, {"1": True, "2": "colour", "5": "ff00000000ffff"}):
+            bulb.status.return_value = {"dps": original | {"26": 100}}
+            self.c.command("dance_start", {"rgb": [23, 45, 255]})
+            bulb.set_multiple_values.assert_called_with(light.rgb_payload(original, (23, 45, 255)))
+            count = bulb.set_multiple_values.call_count
+            self.c.command("dance_frame", {"rgb": [23, 45, 255]})
+            self.assertEqual(count, bulb.set_multiple_values.call_count)
+            with self.assertRaises(light.Problem):
+                self.c.command("preview_start", {})
+            with patch("light.apply") as scheduled:
+                self.step("17 19:00")
+                scheduled.assert_not_called()
+                self.c.command("dance_end", {})
+                bulb.set_multiple_values.assert_called_with(original)
+                self.step("17 19:01")
+                scheduled.assert_called_once()
+
+    @patch("light.connect")
+    def test_dance_interrupt(self, connect):
+        bulb = connect.return_value
+        bulb.status.return_value = {"dps": BULB}
+        bulb.set_multiple_values.side_effect = lambda p: {"dps": p}
+        self.c.command("dance_start", {"rgb": [255, 30, 10]})
+        self.c.preview_deadline = 0
+        self.step("17 20:00")
+        bulb.set_multiple_values.assert_called_with(BULB)
+        with self.assertRaises(light.Problem):
+            self.c.command("dance_frame", {"rgb": [12, 12, 12]})
+        self.c.command("dance_start", {"rgb": [15, 25, 10]})
+        with self.assertRaises(light.Problem):
+            self.c.command("dance_frame", {"rgb": [256, -1, False]})
+        bulb.set_multiple_values.assert_called_with(BULB)
+        self.assertIsNone(self.c.preview)
+        self.c.command("forget", {})
+        with self.assertRaises(light.Problem):
+            self.c.command("dance_start", {"rgb": [15, 25, 10]})
+
     def test_private_storage(self):
         self.assertNotIn(KEY.encode(), (light.DATA/'device').read_bytes())
         self.assertNotIn(KEY, str(self.c.state()))

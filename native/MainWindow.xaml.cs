@@ -29,6 +29,9 @@ public partial class MainWindow : Window
     private bool whiteSelected;
     private double whiteUntil;
     private CancellationTokenSource? live;
+    private bool manualPreview, settingTimeline, draft;
+    private DateTime? cycleStart, timelineTime;
+    private double cycleMinutes;
     private string latest="", chosen="#FFAC55";
     private readonly Button custom=new();
     private static readonly Brush Peach=new SolidColorBrush(Color.FromRgb(255,184,129));
@@ -50,12 +53,19 @@ public partial class MainWindow : Window
         refresh.Tick+=async (_,_)=>await Poll();
         player.Tick+=(_,_)=>{
             Scrub.Value=Math.Min(1000,watch.Elapsed.TotalMilliseconds/12);
-            if(Scrub.Value>=1000 && live==null)Stop();
+            if(Scrub.Value>=1000 && live==null)ResumeTimeline();
         };
-        Scrub.ValueChanged+=(_,_)=>Preview();
+        Scrub.ValueChanged+=(_,_)=>{
+            if(settingTimeline)return;
+            if(!manualPreview && live==null)HoldTimeline();
+            Preview();
+        };
         OnBulb.Click+=(_,_)=>PreviewHeading();
-        Scrub.PreviewMouseDown+=(_,_)=>Stop();
-        Scrub.PreviewKeyDown+=(_,_)=>Stop();
+        Scrub.PreviewMouseDown+=(_,_)=>HoldTimeline();
+        Scrub.PreviewKeyDown+=(_,e)=>{
+            if(e.Key is Key.Left or Key.Right or Key.Up or Key.Down or Key.PageUp or Key.PageDown or Key.Home or Key.End)
+                HoldTimeline();
+        };
         Start.TextChanged+=Edited;End.TextChanged+=Edited;
         Enabled.Click+=Edited;Dark.Click+=Edited;
         High.ValueChanged+=Edited;Low.ValueChanged+=Edited;Temperature.ValueChanged+=Edited;
@@ -66,8 +76,9 @@ public partial class MainWindow : Window
         LocalKey.KeyDown+=(_,e)=>{if(e.Key==Key.Enter)PairKey(this,e);};
         PreviewKeyDown+=(_,e)=>{
             if(Picker.IsVisible)return;
+            if(e.Key==Key.Escape && Dance.IsVisible){Dance.Leave();e.Handled=true;return;}
             if(e.Key==Key.Escape && Overlay.IsVisible)Done(this,e);
-            else if(e.Key==Key.Escape)Stop();
+            else if(e.Key==Key.Escape){ResumeTimeline();e.Handled=true;}
         };
         foreach(var (name,hex) in new[]{("Daylight","#FFF9EF"),("Golden hour","#FFAC55"),
             ("Sunset","#FF6535"),("Ember","#FF3018"),("Moonlight","#839CFF"),("Custom","#BF84FF")})
@@ -88,18 +99,32 @@ public partial class MainWindow : Window
     internal async void Begin(){refresh.Start();await Poll();}
     internal void Conceal()
     {
-        Stop();Picker.Dismiss();Code.Clear();LocalKey.Clear();Done(this,new RoutedEventArgs());Hide();
+        Dance.Leave();
+        ResumeTimeline();Picker.Dismiss();Code.Clear();LocalKey.Clear();Done(this,new RoutedEventArgs());Hide();
+    }
+    private void OpenDance(object sender,RoutedEventArgs e)
+    {
+        if(busy || live!=null)return;
+        Stop();
+        Body.Visibility=Visibility.Collapsed;
+        Dance.Open(controller,Picker,paired,()=>{
+            Body.Visibility=Visibility.Visible;
+            DanceButton.Focus();
+            _=Poll();
+        });
     }
     private async Task Poll()
     {
         Clock.Text=DateTime.Now.ToString("HH:mm");
-        if(busy||polling||live!=null||Picker.IsVisible)return;
+        if(busy||polling||live!=null||Picker.IsVisible||Dance.Visibility==Visibility.Visible)return;
         polling=true;
         try {
             var data=await controller.Request("state");
             if(!busy && live==null)RenderState(data);
         }catch{
             Status.Text="Controller unavailable";
+            cycleStart=null;
+            SyncTimeline(DateTime.Now);
             ShowText(Feedback,"Extract the complete Lumos folder, including Controller. Retrying…",Alert);
             Body.IsEnabled=!Overlay.IsVisible;
             latest="offline";
@@ -111,13 +136,12 @@ public partial class MainWindow : Window
         block.Foreground=color;block.Text=text;
         block.Visibility=string.IsNullOrWhiteSpace(text)?Visibility.Collapsed:Visibility.Visible;
     }
-    private void RenderState(JsonElement s,bool reload=false)
+    private void RenderState(JsonElement s,bool reload=false,DateTime? at=null)
     {
         string Text(string key)=>s.GetProperty(key).GetString()??"";
         var cfg=s.GetProperty("config");
         paired=s.GetProperty("paired").GetBoolean();
         OnBulb.Visibility=paired?Visibility.Visible:Visibility.Collapsed;
-        PreviewHeading();
         DeviceName.Text=Text("name");
         bool selected=Text("ip")!="";
         Address.Text=selected?$"Tuya {s.GetProperty("version")}   ·   {Text("ip")}":"Local network";
@@ -141,14 +165,20 @@ public partial class MainWindow : Window
         Manual.Visibility=paired?Visibility.Visible:Visibility.Collapsed;
         ForgetButton.IsEnabled=paired;
         Login.IsChecked=s.GetProperty("startup").GetBoolean();
+        var now=at??DateTime.Now;
+        Clock.Text=now.ToString("HH:mm",CultureInfo.InvariantCulture);
+        bool enabled=cfg.GetProperty("enabled").GetBoolean();
         Status.Text=Text("error")!=""?"Check connection":!paired?"Pairing needed":
-            Text("running")!=""?"Fading now":cfg.GetProperty("enabled").GetBoolean()?"Schedule on":"Paired · Manual";
+            enabled?"Schedule on":"Paired · Manual";
         string message=Text("error")!=""?Text("error"):Text("message");
         if(message!=latest || reload){
             latest=message;
             ShowText(Feedback,message,Text("error")!=""?Alert:Ok);
         }
         if(!initialized||reload){
+            if(player.IsEnabled)Stop();
+            draft=manualPreview=false;
+            Saved.Visibility=Visibility.Collapsed;
             editing=true;
             stops.Clear();Ramp.GradientStops.Clear();
             foreach(var r in s.GetProperty("stops").EnumerateArray()){
@@ -172,6 +202,24 @@ public partial class MainWindow : Window
             Dark.IsChecked=cfg.GetProperty("off").GetBoolean();
             initialized=true;editing=false;UpdateFade();
         }
+        // The controller identifies a running cycle by its local start date and time.
+        // Keep that date across midnight and never infer activity from the toggle alone.
+        var previous=cycleStart;
+        if(previous is DateTime old && now>=old.AddMinutes(cycleMinutes) && !player.IsEnabled)
+            manualPreview=false;
+        cycleStart=null;
+        if(paired && enabled && Text("error")=="" && Text("paused")!=Text("running") &&
+           DateTime.TryParseExact(Text("running"),"s",CultureInfo.InvariantCulture,DateTimeStyles.None,out var start)
+           && ReadTime(cfg.GetProperty("end").GetString()!,out var end)){
+            cycleMinutes=(end-TimeOnly.FromDateTime(start)).TotalMinutes;
+            if(now>=start && now<start.AddMinutes(cycleMinutes)){
+                cycleStart=start;
+                double p=(now-start).TotalMinutes/cycleMinutes;
+                double target=BrightnessAt(p,cfg.GetProperty("high").GetDouble(),cfg.GetProperty("low").GetDouble());
+                Status.Text=$"Fading now   ·   {target:0}% scheduled";
+            }
+        }
+        SyncTimeline(now);
         if(!busy && !Overlay.IsVisible && !Picker.IsVisible)Body.IsEnabled=true;
     }
     private void Edited(object sender,RoutedEventArgs e)
@@ -180,8 +228,10 @@ public partial class MainWindow : Window
         editing=true;
         if(High.Value<Low.Value){if(sender==Low)High.Value=Low.Value;else Low.Value=High.Value;}
         editing=false;
+        draft=true;
         ShowText(Saved,"Unsaved changes",Peach);
         UpdateFade();
+        SyncTimeline(DateTime.Now);
     }
     private static bool ReadTime(string text,out TimeOnly time)=>
         TimeOnly.TryParseExact(text,"HH:mm",CultureInfo.InvariantCulture,DateTimeStyles.None,out time);
@@ -192,19 +242,59 @@ public partial class MainWindow : Window
         Enabled.Content=Enabled.IsChecked==true?"On":"Off";
         double p=Scrub.Value/1000;
         Scene.SetTime(p);
+        ShowFrame(p,BrightnessAt(p,High.Value,Low.Value));
+    }
+    private double BrightnessAt(double p,double high,double low){
         int i=Math.Max(1,stops.FindIndex(s=>s.p>=p));
         var a=stops[i-1];var b=stops[i];
         double f=(p-a.p)/(b.p-a.p);
-        double brightness=High.Value+(Low.Value-High.Value)*(a.dim+f*(b.dim-a.dim));
-        ShowFrame(p,brightness);
+        return high+(low-high)*(a.dim+f*(b.dim-a.dim));
+    }
+    private void SyncTimeline(DateTime now){
+        if(live!=null)return;
+        bool wasFollowing=timelineTime.HasValue;
+        timelineTime=null;
+        // A draft has its own time range. Follow the clock when it fits, but keep
+        // the saved schedule's target in the bulb panel throughout editing.
+        double elapsed=(TimeOnly.FromDateTime(now)-begins).TotalMinutes;
+        bool inRange=validTimes && elapsed<durationMinutes && cycleStart is DateTime start
+            && now>=start && now<start.AddMinutes(cycleMinutes);
+        BackToLive.Visibility=inRange && manualPreview ? Visibility.Visible:Visibility.Collapsed;
+        BackToLive.Content=draft?"Back to now":"Back to live";
+        if(inRange && !manualPreview && !player.IsEnabled){
+            timelineTime=now;
+            // Updating the slider is display-only. Do not treat it as a user scrub.
+            settingTimeline=true;
+            try { Scrub.Value=1000*elapsed/durationMinutes; }
+            finally { settingTimeline=false; }
+            Preview();
+        }else if(wasFollowing)Preview();
+        PreviewHeading();
+    }
+    private void HoldTimeline(){
+        if(player.IsEnabled)Stop();
+        manualPreview=true;
+        if(timelineTime.HasValue)BackToLive.Visibility=Visibility.Visible;
+        timelineTime=null;
+        PreviewHeading();
+    }
+    private void ReturnToLive(object sender,RoutedEventArgs e)=>ResumeTimeline();
+    private void ResumeTimeline(){
+        Stop();
+        manualPreview=false;
+        SyncTimeline(DateTime.Now);
     }
     private void PreviewHeading(){
-        PreviewLabel.Text=paired && OnBulb.IsChecked==true?"BULB PREVIEW    ·    12 SEC":"ON-SCREEN PREVIEW";
+        if(live!=null)return;
+        PreviewLabel.Text=draft?"UNSAVED PREVIEW":timelineTime.HasValue?"LIVE SCHEDULE":
+            manualPreview?"TIMELINE PREVIEW":
+            paired && OnBulb.IsChecked==true?"BULB PREVIEW    ·    12 SEC":"ON-SCREEN PREVIEW";
     }
     private async void PlayClick(object sender,RoutedEventArgs e)
     {
         if(player.IsEnabled || live!=null){Stop();return;}
         if(!validTimes){ShowText(Saved,Explanation.Text,Alert);return;}
+        HoldTimeline();
         if(paired && OnBulb.IsChecked==true){
             await PlayOnBulb();
             return;
@@ -223,13 +313,14 @@ public partial class MainWindow : Window
 
     private void LockPreview(bool locked){
         FadePanel.IsEnabled=SchedulePanel.IsEnabled=Manual.IsEnabled=OnBulb.IsEnabled=SettingsButton.IsEnabled=
-            FindButton.IsEnabled=Scrub.IsEnabled=!locked;
+            DanceButton.IsEnabled=FindButton.IsEnabled=Scrub.IsEnabled=!locked;
     }
 
     private async Task PlayOnBulb()
     {
         using var cancel=new CancellationTokenSource();
         live=cancel;
+        BackToLive.Visibility=Visibility.Collapsed;
         LockPreview(true);
         Scrub.Value=0;
         Play.Content="■   Stop & restore";
@@ -273,7 +364,8 @@ public partial class MainWindow : Window
             }
             live=null;
             LockPreview(false);
-            PreviewHeading();
+            manualPreview=false;
+            SyncTimeline(DateTime.Now);
             Play.Content="▷   Play preview";
             ShowText(Feedback,error??"Preview ended. Previous light setting restored.",error==null?Ok:Alert);
         }
@@ -358,6 +450,7 @@ public partial class MainWindow : Window
         });
     }
     private void OpenSettings(object sender,RoutedEventArgs e){
+        AudioSettings.Refresh();
         Body.IsEnabled=false;Overlay.Visibility=Visibility.Visible;Login.Focus();
     }
     private void Done(object sender,RoutedEventArgs e){

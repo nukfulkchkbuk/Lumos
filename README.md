@@ -27,6 +27,8 @@ The optional QR flow uses Tuya's internet service and the public Home Assistant 
 
 ## Design an evening
 
+During an active fade, **Live schedule** follows the current time and scheduled brightness. Drag the timeline to preview another time on screen. **Back to live** or Escape resumes tracking. The bulb panel keeps showing the scheduled brightness during a timeline preview. Unsaved edits appear as a separate preview until saved.
+
 | Mode | Behaviour |
 | --- | --- |
 | White only | Adjust the start and end white temperatures independently. Sends no RGB colour commands. |
@@ -36,6 +38,16 @@ The optional QR flow uses Tuya's internet service and the public Home Assistant 
 The preview uses unsaved settings. **Stop & restore** ends it early. Lumos attempts to return the previous light state, including if you close the window mid-preview. Check the bulb if the network drops. Changing colour manually in Lumos pauses that evening's active schedule. Schedules can cross midnight and use the PC's local clock. Leave the PC awake and the bulb powered. Select **Switch off at the end** if you don't want the last colour to stay on.
 
 Closing the window leaves Lumos in the tray. Click the sunset icon to reopen it, or right-click and choose **Quit Lumos**. **Settings → Run in the tray at Windows sign-in** is optional. Disable that setting before moving or removing the folder.
+
+## Dance mode
+
+![Dance mode in standby with audio, lighting and palette controls](images/dance.png)
+
+With a paired bulb, open **Settings → Dance mode audio** or **Dance mode** to choose a microphone or the speakers or headphones playing your music. Click the refresh arrow after connecting a device. **Auto** follows the louder side of a stereo microphone interface. Pick **Input 1** or **Input 2** to isolate a channel. Lumos remembers the source, device choices and channel in your Windows profile.
+
+**Start dancing** begins local audio analysis and can turn the bulb on. The light switches to RGB even if your evening schedule uses white only. Try **Chill** first. Choose a style, edit the four colours, set minimum and maximum brightness, then tune sensitivity, speed and smoothing. **Bass only** follows low frequencies. Silence fades towards the minimum. A busy network or slow bulb can delay colour changes.
+
+Use **Stop & restore**, return to **Evening light**, or close the window to stop audio and restore the previous bulb setting. The schedule can then continue. Check the bulb if the connection drops. Minimising keeps the session running. Dance mode never starts at sign-in. Audio is analysed in memory using NAudio. Lumos saves no audio and passes only colour values to the controller during playback. If the microphone fails to open, try Auto and check desktop microphone permissions in Windows.
 
 ## Privacy and troubleshooting
 
