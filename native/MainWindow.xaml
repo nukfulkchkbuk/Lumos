@@ -8,6 +8,7 @@
    <Border DockPanel.Dock="Top" BorderThickness="0,0,0,1" BorderBrush="{StaticResource Divider}" Padding="30,13">
     <DockPanel>
      <Button x:Name="SettingsButton" DockPanel.Dock="Right" Content="Settings" Click="OpenSettings" Padding="14,7"/>
+     <Button x:Name="DanceButton" DockPanel.Dock="Right" Margin="0,0,10,0" Background="#3D3354" Foreground="#EAD9FF" Content="♫   Dance mode" AutomationProperties.Name="Dance mode" Click="OpenDance" Padding="15,7"/>
      <TextBlock DockPanel.Dock="Right" x:Name="Clock" Margin="0,0,20,0" VerticalAlignment="Center" Foreground="{StaticResource Muted}"/>
      <StackPanel Orientation="Horizontal">
       <Image x:Name="Logo" Height="35" Width="35"/>
@@ -214,16 +215,22 @@
     </Grid>
    </ScrollViewer>
   </DockPanel>
+  <local:DancePanel x:Name="Dance" Visibility="Collapsed"/>
   <Grid x:Name="Overlay" Background="#AC090A10" Visibility="Collapsed">
-   <Border Style="{StaticResource Card}" VerticalAlignment="Center" HorizontalAlignment="Center" Width="415" Padding="26">
+   <Border Style="{StaticResource Card}" VerticalAlignment="Center" HorizontalAlignment="Center" Width="535" Padding="25" MaxHeight="{Binding ActualHeight, ElementName=Overlay}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
     <StackPanel>
      <DockPanel><Button Content="Done" DockPanel.Dock="Right" Style="{StaticResource Link}" Click="Done"/><TextBlock Text="Settings" Style="{StaticResource Title}"/></DockPanel>
      <CheckBox x:Name="Login" Margin="0,24,0,15" Content="Run in the tray at Windows sign-in" Click="LoginClick"/>
      <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,12" Text="Keep this PC awake and the bulb powered. Closing the window leaves Lumos running in the system tray."/>
      <TextBlock Style="{StaticResource Hint}" Text="The local key is encrypted for this Windows account. Forgetting the bulb also disables the schedule."/>
+     <Border Height="1" Background="{StaticResource Divider}" Margin="0,17"/>
+     <TextBlock Text="Dance mode audio" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,10"/>
+     <local:AudioChooser x:Name="AudioSettings"/>
      <TextBlock x:Name="SettingMessage" Style="{StaticResource Hint}" Margin="0,8"/>
      <DockPanel><Button Content="Quit Lumos" DockPanel.Dock="Right" Click="Quit"/><Button x:Name="ForgetButton" Content="Forget bulb" Click="Forget" HorizontalAlignment="Left"/></DockPanel>
     </StackPanel>
+    </ScrollViewer>
    </Border>
   </Grid>
   <local:ColourPicker x:Name="Picker" Visibility="Collapsed"/>

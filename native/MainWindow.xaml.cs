@@ -66,6 +66,7 @@ public partial class MainWindow : Window
         LocalKey.KeyDown+=(_,e)=>{if(e.Key==Key.Enter)PairKey(this,e);};
         PreviewKeyDown+=(_,e)=>{
             if(Picker.IsVisible)return;
+            if(e.Key==Key.Escape && Dance.IsVisible){Dance.Leave();e.Handled=true;return;}
             if(e.Key==Key.Escape && Overlay.IsVisible)Done(this,e);
             else if(e.Key==Key.Escape)Stop();
         };
@@ -88,12 +89,24 @@ public partial class MainWindow : Window
     internal async void Begin(){refresh.Start();await Poll();}
     internal void Conceal()
     {
+        Dance.Leave();
         Stop();Picker.Dismiss();Code.Clear();LocalKey.Clear();Done(this,new RoutedEventArgs());Hide();
+    }
+    private void OpenDance(object sender,RoutedEventArgs e)
+    {
+        if(busy || live!=null)return;
+        Stop();
+        Body.Visibility=Visibility.Collapsed;
+        Dance.Open(controller,Picker,paired,()=>{
+            Body.Visibility=Visibility.Visible;
+            DanceButton.Focus();
+            _=Poll();
+        });
     }
     private async Task Poll()
     {
         Clock.Text=DateTime.Now.ToString("HH:mm");
-        if(busy||polling||live!=null||Picker.IsVisible)return;
+        if(busy||polling||live!=null||Picker.IsVisible||Dance.Visibility==Visibility.Visible)return;
         polling=true;
         try {
             var data=await controller.Request("state");
@@ -223,7 +236,7 @@ public partial class MainWindow : Window
 
     private void LockPreview(bool locked){
         FadePanel.IsEnabled=SchedulePanel.IsEnabled=Manual.IsEnabled=OnBulb.IsEnabled=SettingsButton.IsEnabled=
-            FindButton.IsEnabled=Scrub.IsEnabled=!locked;
+            DanceButton.IsEnabled=FindButton.IsEnabled=Scrub.IsEnabled=!locked;
     }
 
     private async Task PlayOnBulb()
@@ -358,6 +371,7 @@ public partial class MainWindow : Window
         });
     }
     private void OpenSettings(object sender,RoutedEventArgs e){
+        AudioSettings.Refresh();
         Body.IsEnabled=false;Overlay.Visibility=Visibility.Visible;Login.Focus();
     }
     private void Done(object sender,RoutedEventArgs e){

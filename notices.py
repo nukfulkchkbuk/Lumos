@@ -6,6 +6,7 @@ import shutil
 import sys
 
 dest = Path(sys.argv[1])
+shutil.copyfile("NAudio-LICENSE.txt",dest/"NAudio-LICENSE.txt")
 shutil.copyfile(Path(sys.base_prefix)/"LICENSE.txt",dest/"Python.txt")
 for line in Path("requirements-lock.txt").read_text().splitlines():
     name,version = line.split("==")

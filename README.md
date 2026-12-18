@@ -37,6 +37,16 @@ The preview uses unsaved settings. **Stop & restore** ends it early. Lumos attem
 
 Closing the window leaves Lumos in the tray. Click the sunset icon to reopen it, or right-click and choose **Quit Lumos**. **Settings → Run in the tray at Windows sign-in** is optional. Disable that setting before moving or removing the folder.
 
+## Dance mode
+
+![Dance mode in standby with audio, lighting and palette controls](images/dance.png)
+
+With a paired bulb, open **Settings → Dance mode audio** or **Dance mode** to choose a microphone or the speakers or headphones playing your music. Click the refresh arrow after connecting a device. **Auto** follows the louder side of a stereo microphone interface. Pick **Input 1** or **Input 2** to isolate a channel. Lumos remembers the source, device choices and channel in your Windows profile.
+
+**Start dancing** begins local audio analysis and can turn the bulb on. The light switches to RGB even if your evening schedule uses white only. Try **Chill** first. Choose a style, edit the four colours, set minimum and maximum brightness, then tune sensitivity, speed and smoothing. **Bass only** follows low frequencies. Silence fades towards the minimum. A busy network or slow bulb can delay colour changes.
+
+Use **Stop & restore**, return to **Evening light**, or close the window to stop audio and restore the previous bulb setting. The schedule can then continue. Check the bulb if the connection drops. Minimising keeps the session running. Dance mode never starts at sign-in. Audio is analysed in memory using NAudio. Lumos saves no audio and passes only colour values to the controller during playback. If the microphone fails to open, try Auto and check desktop microphone permissions in Windows.
+
 ## Privacy and troubleshooting
 
 - Every install starts unpaired on a fresh Windows profile. The app does not provide a remote-control server. Pairing data and preferences are protected with Windows DPAPI under `%LOCALAPPDATA%\Lumos\profile`. The WPF interface and local helper communicate over private process streams. Bulb commands travel on the LAN. Your bulb or its vendor app may independently contact cloud services.

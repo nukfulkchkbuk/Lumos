@@ -1,0 +1,60 @@
+<UserControl x:Class="Lumos.AudioChooser" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Foreground="{StaticResource Ink}">
+ <UserControl.Resources>
+  <Style TargetType="ComboBox">
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="ComboBox">
+      <Grid>
+       <ToggleButton Focusable="False" Cursor="Hand" IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+        <ToggleButton.Template><ControlTemplate TargetType="ToggleButton">
+         <Border Background="#171920" BorderBrush="#4C4D5C" BorderThickness="1" CornerRadius="7"/>
+        </ControlTemplate></ToggleButton.Template>
+       </ToggleButton>
+       <Path HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0" IsHitTestVisible="False" Stroke="#D1C1E6" StrokeThickness="1.5" Data="M 0,0 L 4,4 L 8,0"/>
+       <ContentPresenter IsHitTestVisible="False" Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+         TextElement.Foreground="{StaticResource Ink}" Margin="10,6,25,6" VerticalAlignment="Center"/>
+       <Popup x:Name="PART_Popup" AllowsTransparency="True" IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" Focusable="False">
+        <Border MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}" MaxWidth="600" Background="#292C37" Padding="4" CornerRadius="7" BorderBrush="#555368" BorderThickness="1">
+         <ScrollViewer MaxHeight="240" VerticalScrollBarVisibility="Auto"><ItemsPresenter/></ScrollViewer>
+        </Border>
+       </Popup>
+      </Grid>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+  <Style TargetType="ComboBoxItem">
+   <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="ComboBoxItem">
+      <Border x:Name="Item" Padding="10,7" Background="Transparent" CornerRadius="4"><ContentPresenter/></Border>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsSelected" Value="True"><Setter TargetName="Item" Property="Background" Value="#574994"/></Trigger>
+       <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="Item" Property="Background" Value="#6656AC"/></Trigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+ </UserControl.Resources>
+ <StackPanel>
+  <UniformGrid Columns="2">
+   <Button x:Name="Mic" Click="SourceClick" Content="Microphone" Margin="0,0,4,0"/>
+   <Button x:Name="PC" Click="SourceClick" Content="Computer audio" Margin="4,0,0,0"/>
+  </UniformGrid>
+  <DockPanel Margin="0,12">
+   <Button DockPanel.Dock="Right" Content="↻" FontSize="16" Padding="11,5" Margin="8,0,0,0" ToolTip="Refresh devices" AutomationProperties.Name="Refresh devices" Click="RefreshClick"/>
+   <ComboBox x:Name="Channel" DockPanel.Dock="Right" Width="93" Margin="8,0,0,0" SelectedIndex="0" AutomationProperties.Name="Microphone channel" ToolTip="Auto follows the louder side of a stereo interface.">
+    <ComboBoxItem Content="Auto"/><ComboBoxItem Content="Input 1"/><ComboBoxItem Content="Input 2"/>
+   </ComboBox>
+   <ComboBox x:Name="Device" AutomationProperties.Name="Audio device" ToolTip="{Binding SelectedItem.Name, RelativeSource={RelativeSource Self}}">
+    <ComboBox.ItemTemplate><DataTemplate>
+     <TextBlock Text="{Binding Name}" Foreground="{StaticResource Ink}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" FontSize="13"/>
+    </DataTemplate></ComboBox.ItemTemplate>
+   </ComboBox>
+  </DockPanel>
+ <TextBlock Style="{StaticResource Hint}" x:Name="SourceHint" MinHeight="40"/>
+ </StackPanel>
+</UserControl>

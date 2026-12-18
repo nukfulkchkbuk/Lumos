@@ -117,6 +117,7 @@ public partial class App : Application
     }
     protected override void OnExit(ExitEventArgs e)
     {
+        window?.Dance.Leave();
         listener?.Unregister(null);
         tray?.Dispose();
         controller.Dispose();
